@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Job Cards list (guide p23) -->
+    <record id="view_seva24_job_card_list" model="ir.ui.view">
+        <field name="name">seva24.job.card.list</field>
+        <field name="model">seva24.job.card</field>
+        <field name="arch" type="xml">
+            <list string="Job Cards" decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'completed'">
+                <field name="name" string="ID"/>
+                <field name="partner_id" string="Customer"/>
+                <field name="service_name" string="Service"/>
+                <field name="scheduled_datetime" string="Schedule Date"/>
+                <field name="address"/>
+                <field name="vendor_id"/>
+                <field name="technician_ids" widget="many2many_tags" string="Assignee"/>
+                <field name="state" widget="badge" string="Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_job_card_search" model="ir.ui.view">
+        <field name="name">seva24.job.card.search</field>
+        <field name="model">seva24.job.card</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Job card"/>
+                <field name="partner_id"/>
+                <field name="vendor_id"/>
+                <field name="technician_ids"/>
+                <filter name="filter_todo" string="To Do" domain="[('state', '=', 'todo')]"/>
+                <filter name="filter_active" string="In Progress"
+                        domain="[('state', 'in', ('on_the_way', 'arrived', 'in_progress'))]"/>
+                <filter name="filter_completed" string="Completed"
+                        domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter name="filter_date" string="Schedule Date" date="scheduled_datetime"/>
+                <group>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_vendor" string="Vendor"
+                            context="{'group_by': 'vendor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Job Card Detail (guide p23) -->
+    <record id="view_seva24_job_card_form" model="ir.ui.view">
+        <field name="name">seva24.job.card.form</field>
+        <field name="model">seva24.job.card</field>
+        <field name="arch" type="xml">
+            <form string="Job Card Detail" create="false">
+                <header>
+                    <button name="action_on_the_way" type="object" string="On the Way"
+                            class="btn-primary" invisible="state != 'todo'"/>
+                    <button name="action_arrived" type="object" string="Arrived"
+                            class="btn-primary" invisible="state != 'on_the_way'"/>
+                    <button name="action_start_job" type="object" string="Start Job"
+                            class="btn-primary" invisible="state not in ('todo', 'on_the_way', 'arrived')"/>
+                    <button name="action_complete_job" type="object" string="Complete Job"
+                            class="btn-primary" invisible="state != 'in_progress'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="todo,on_the_way,arrived,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Job Card"/>
+                        <h1><field name="name"/></h1>
+                        <field name="booking_ref"/>
+                    </div>
+                    <group string="Booked Services &amp; Job Scope">
+                        <field name="service_name"/>
+                        <field name="order_id" readonly="1"/>
+                    </group>
+                    <group string="Tasks / Items to Perform">
+                        <field name="task_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="name"/>
+                                <field name="quantity"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group>
+                        <group string="Photos Before">
+                            <field name="photo_before_ids" widget="many2many_binary" nolabel="1"/>
+                        </group>
+                        <group string="Photos After">
+                            <field name="photo_after_ids" widget="many2many_binary" nolabel="1"/>
+                        </group>
+                    </group>
+                    <group string="Job Summary &amp; Location">
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="customer_phone"/>
+                            <field name="scheduled_datetime"/>
+                        </group>
+                        <group>
+                            <field name="address"/>
+                            <field name="vendor_id"/>
+                            <field name="technician_ids" widget="many2many_tags" string="Assigned Members"/>
+                        </group>
+                        <field name="summary" colspan="2" placeholder="Work summary..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_seva24_job_cards" model="ir.actions.act_window">
+        <field name="name">Job Cards</field>
+        <field name="res_model">seva24.job.card</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_seva24_job_card_search"/>
+    </record>
+</odoo>

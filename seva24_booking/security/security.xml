@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles from the guide (p16-17). Vendor Admin / Vendor Operator come in a later stage. -->
+    <record id="group_seva24_operator" model="res.groups">
+        <field name="name">Seva24 Operator</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+    <record id="group_seva24_admin" model="res.groups">
+        <field name="name">Seva24 Admin</field>
+        <field name="implied_ids" eval="[(4, ref('group_seva24_operator'))]"/>
+    </record>
+    <record id="group_seva24_technician" model="res.groups">
+        <field name="name">Seva24 Technician</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Settings administrators automatically become Seva24 Admins -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_seva24_admin'))]"/>
+    </record>
+
+    <!-- A technician sees only the job cards assigned to them -->
+    <record id="rule_job_card_technician" model="ir.rule">
+        <field name="name">Seva24 Job Card: technician sees own</field>
+        <field name="model_id" ref="model_seva24_job_card"/>
+        <field name="domain_force">[('technician_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_seva24_technician'))]"/>
+    </record>
+    <record id="rule_job_card_operator" model="ir.rule">
+        <field name="name">Seva24 Job Card: staff sees all</field>
+        <field name="model_id" ref="model_seva24_job_card"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_seva24_operator'))]"/>
+    </record>
+</odoo>

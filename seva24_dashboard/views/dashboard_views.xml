@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Search views ============ -->
+    <record id="view_seva24_dashboard_search" model="ir.ui.view">
+        <field name="name">seva24.dashboard.search</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="booking_ref"/>
+                <field name="partner_id"/>
+                <field name="vendor_id"/>
+                <filter name="filter_scheduled" string="Scheduled Date" date="scheduled_datetime"/>
+                <separator/>
+                <filter name="filter_done" string="Completed or Paid"
+                        domain="[('booking_state', 'in', ('completed', 'paid'))]"/>
+                <filter name="filter_cancelled" string="Cancelled"
+                        domain="[('booking_state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_vendor" string="Vendor"
+                            context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'booking_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_seva24_services_search" model="ir.ui.view">
+        <field name="name">seva24.services.search</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="seva_categ_id"/>
+                <group>
+                    <filter name="group_category" string="Service Category"
+                            context="{'group_by': 'seva_categ_id'}"/>
+                    <filter name="group_product" string="Service"
+                            context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============ Graph and pivot views ============ -->
+    <!-- Overview: GMV by day. Use the Measures button to switch to Commission. -->
+    <record id="view_seva24_overview_graph" model="ir.ui.view">
+        <field name="name">seva24.overview.graph</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="scheduled_datetime" interval="day"/>
+                <field name="booking_gmv" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_seva24_overview_pivot" model="ir.ui.view">
+        <field name="name">seva24.overview.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="scheduled_datetime" interval="month" type="row"/>
+                <field name="booking_count" type="measure"/>
+                <field name="completed_count" type="measure"/>
+                <field name="booking_gmv" type="measure"/>
+                <field name="commission_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Vendor leaderboard -->
+    <record id="view_seva24_vendor_pivot" model="ir.ui.view">
+        <field name="name">seva24.vendor.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="vendor_id" type="row"/>
+                <field name="booking_count" type="measure"/>
+                <field name="completed_count" type="measure"/>
+                <field name="booking_gmv" type="measure"/>
+                <field name="commission_amount" type="measure"/>
+                <field name="vendor_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_seva24_vendor_graph" model="ir.ui.view">
+        <field name="name">seva24.vendor.graph</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="vendor_id"/>
+                <field name="booking_gmv" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Staff (technician) performance -->
+    <record id="view_seva24_staff_pivot" model="ir.ui.view">
+        <field name="name">seva24.staff.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="technician_ids" type="row"/>
+                <field name="booking_state" type="col"/>
+                <field name="booking_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Popular services -->
+    <record id="view_seva24_services_graph" model="ir.ui.view">
+        <field name="name">seva24.services.graph</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <graph type="pie">
+                <field name="seva_categ_id"/>
+                <field name="price_subtotal" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_seva24_services_pivot" model="ir.ui.view">
+        <field name="name">seva24.services.pivot</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="seva_categ_id" type="row"/>
+                <field name="product_uom_qty" type="measure"/>
+                <field name="price_subtotal" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============ Actions ============ -->
+    <record id="action_seva24_overview" model="ir.actions.act_window">
+        <field name="name">Overview</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('is_booking', '=', True)]</field>
+        <field name="search_view_id" ref="view_seva24_dashboard_search"/>
+    </record>
+    <record id="action_seva24_overview_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_seva24_overview_graph"/>
+        <field name="act_window_id" ref="action_seva24_overview"/>
+    </record>
+    <record id="action_seva24_overview_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_seva24_overview_pivot"/>
+        <field name="act_window_id" ref="action_seva24_overview"/>
+    </record>
+
+    <record id="action_seva24_vendor_board" model="ir.actions.act_window">
+        <field name="name">Vendor Leaderboard</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('is_booking', '=', True)]</field>
+        <field name="search_view_id" ref="view_seva24_dashboard_search"/>
+    </record>
+    <record id="action_seva24_vendor_board_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_seva24_vendor_pivot"/>
+        <field name="act_window_id" ref="action_seva24_vendor_board"/>
+    </record>
+    <record id="action_seva24_vendor_board_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_seva24_vendor_graph"/>
+        <field name="act_window_id" ref="action_seva24_vendor_board"/>
+    </record>
+
+    <record id="action_seva24_staff" model="ir.actions.act_window">
+        <field name="name">Staff Performance</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('is_booking', '=', True)]</field>
+        <field name="search_view_id" ref="view_seva24_dashboard_search"/>
+    </record>
+    <record id="action_seva24_staff_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_seva24_staff_pivot"/>
+        <field name="act_window_id" ref="action_seva24_staff"/>
+    </record>
+
+    <record id="action_seva24_services" model="ir.actions.act_window">
+        <field name="name">Popular Services</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('seva_is_booking', '=', True), ('seva_booking_state', '!=', 'cancelled')]</field>
+        <field name="search_view_id" ref="view_seva24_services_search"/>
+    </record>
+    <record id="action_seva24_services_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_seva24_services_graph"/>
+        <field name="act_window_id" ref="action_seva24_services"/>
+    </record>
+    <record id="action_seva24_services_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_seva24_services_pivot"/>
+        <field name="act_window_id" ref="action_seva24_services"/>
+    </record>
+</odoo>

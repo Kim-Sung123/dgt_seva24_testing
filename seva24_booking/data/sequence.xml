@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_seva24_booking_number" model="ir.sequence">
+        <field name="name">Seva24 Booking Number</field>
+        <field name="code">seva24.booking.number</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_seva24_job_card_number" model="ir.sequence">
+        <field name="name">Seva24 Job Card Number</field>
+        <field name="code">seva24.job.card.number</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

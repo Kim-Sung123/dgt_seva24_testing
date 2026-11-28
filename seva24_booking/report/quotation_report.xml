@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_seva24_quotation" model="ir.actions.report">
+        <field name="name">Seva24 Quotation</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">seva24_booking.report_seva24_quotation</field>
+        <field name="report_file">seva24_booking.report_seva24_quotation</field>
+        <field name="print_report_name">'Quotation - %s' % (object.booking_ref or object.name)</field>
+    </record>
+
+    <!-- Layout follows the quotation PDF on guide p21 -->
+    <template id="report_seva24_quotation">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: Arial, sans-serif; font-size: 12px;">
+                    <table style="width:100%; border-bottom: 2px solid #f0b429; padding-bottom: 8px;">
+                        <tr>
+                            <td style="width:60%;">
+                                <div style="font-size: 30px; font-weight: bold; color: #f0b429;">SEVA24</div>
+                                <div>Home Maintenance &amp; Services</div>
+                            </td>
+                            <td style="text-align:right;">
+                                <div style="font-size: 24px; font-weight: bold;">QUOTATION</div>
+                                <div>QUOTATION #: <span t-out="o.booking_ref or o.name"/></div>
+                                <div>Date: <span t-out="o.date_order" t-options='{"widget": "date"}'/></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 20px;">
+                        <strong>BILL TO:</strong>
+                        <div t-out="o.partner_id.name"/>
+                        <div t-out="o.customer_phone"/>
+                        <div t-out="o.service_address"/>
+                    </div>
+                    <table style="width:100%; margin-top: 20px; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f0b429; font-weight: bold;">
+                                <th style="padding:6px;">#</th>
+                                <th style="padding:6px;">Description</th>
+                                <th style="padding:6px; text-align:right;">Qty</th>
+                                <th style="padding:6px; text-align:right;">Unit Price</th>
+                                <th style="padding:6px; text-align:right;">Adjustment</th>
+                                <th style="padding:6px; text-align:right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="i" t-value="0"/>
+                            <tr t-foreach="o.order_line.filtered(lambda l: not l.display_type)" t-as="line">
+                                <t t-set="i" t-value="i + 1"/>
+                                <td style="padding:6px;"><span t-out="i"/></td>
+                                <td style="padding:6px;"><span t-out="line.name"/></td>
+                                <td style="padding:6px; text-align:right;"><span t-out="line.product_uom_qty"/></td>
+                                <td style="padding:6px; text-align:right;"><span t-out="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                                <td style="padding:6px; text-align:right;"><span t-out="line.discount"/>%</td>
+                                <td style="padding:6px; text-align:right;"><span t-out="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:40%; margin-left:60%; margin-top: 15px;">
+                        <tr>
+                            <td>Subtotal:</td>
+                            <td style="text-align:right;"><span t-out="o.amount_untaxed" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                        </tr>
+                        <tr>
+                            <td>Tax:</td>
+                            <td style="text-align:right;"><span t-out="o.amount_tax" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                        </tr>
+                        <tr style="font-size: 16px; font-weight: bold;">
+                            <td>Total Due:</td>
+                            <td style="text-align:right;"><span t-out="o.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 60px; color: #888; font-size: 10px;">
+                        Thank you for choosing SEVA24. This quotation is valid for 30 days.
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

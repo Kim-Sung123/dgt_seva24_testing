@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Booking Detail screen (guide p19), a form made only for Seva24 bookings -->
+    <record id="view_seva24_booking_form" model="ir.ui.view">
+        <field name="name">seva24.booking.form</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <form string="Booking Detail">
+                <header>
+                    <button name="action_booking_confirm" type="object" string="Confirm Booking"
+                            class="btn-primary" groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state != 'booked'"/>
+                    <button name="action_assign_vendor" type="object" string="Assign Vendor"
+                            class="btn-primary" groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state != 'confirmed'"/>
+                    <button name="action_assign_technicians" type="object" string="Assign Members"
+                            class="btn-primary" groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state != 'vendor_assigned'"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="btn-primary" groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state != 'completed'"/>
+                    <button name="action_open_reschedule" type="object" string="Reschedule"
+                            groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state in ('in_progress', 'completed', 'paid', 'cancelled')"/>
+                    <button name="action_open_cancel" type="object" string="Cancel Booking"
+                            class="btn-outline-danger" groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state not in ('booked', 'confirmed', 'vendor_assigned', 'technician_assigned')"/>
+                    <field name="booking_state" widget="statusbar"
+                           statusbar_visible="booked,confirmed,vendor_assigned,technician_assigned,on_the_way,arrived,in_progress,completed,paid"/>
+                </header>
+                <sheet>
+                    <field name="is_booking" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_job_card" type="object" class="oe_stat_button"
+                                icon="fa-wrench" invisible="job_card_count == 0">
+                            <field name="job_card_count" widget="statinfo" string="Job Card"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="booking_ref" string="Booking ID"/>
+                        <h1><field name="booking_ref" placeholder="Assigned when saved"/></h1>
+                    </div>
+                    <group>
+                        <group string="Schedule">
+                            <field name="scheduled_datetime"
+                                   readonly="booking_state in ('in_progress', 'completed', 'paid', 'cancelled')"/>
+                            <field name="is_instant"
+                                   readonly="booking_state in ('in_progress', 'completed', 'paid', 'cancelled')"/>
+                            <field name="cancel_reason" invisible="booking_state != 'cancelled'"/>
+                        </group>
+                        <group string="Customer Information">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="customer_phone"/>
+                            <field name="service_address"/>
+                            <field name="maps_url" widget="url" text="View on Google Maps"
+                                   invisible="not maps_url"/>
+                        </group>
+                    </group>
+                    <group string="Quotation Details">
+                        <field name="order_line" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="product_id"/>
+                                <field name="name" optional="hide"/>
+                                <field name="product_uom_qty" string="Qty"/>
+                                <field name="price_unit" string="Unit Price"/>
+                                <field name="discount" string="Adjustment %"/>
+                                <field name="price_tax" string="Tax"/>
+                                <field name="price_total" string="Total"/>
+                                <field name="currency_id" column_invisible="True"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group class="oe_subtotal_footer">
+                        <field name="amount_untaxed" string="Subtotal"/>
+                        <field name="amount_tax" string="Tax"/>
+                        <field name="amount_total" string="Total Due" class="oe_subtotal_footer_separator"/>
+                    </group>
+                    <div class="mb-3">
+                        <button name="%(seva24_booking.action_report_seva24_quotation)d" type="action"
+                                string="Download PDF" class="btn-secondary"/>
+                    </div>
+                    <group>
+                        <group string="Assignment">
+                            <field name="vendor_id" options="{'no_create': True}"
+                                   readonly="booking_state not in ('booked', 'confirmed', 'vendor_assigned')"/>
+                            <field name="technician_ids" widget="many2many_tags"
+                                   domain="[('seva_vendor_id', '=', vendor_id)]"
+                                   options="{'no_create': True}"
+                                   readonly="booking_state != 'vendor_assigned'"/>
+                        </group>
+                        <group string="Notes">
+                            <field name="customer_note"/>
+                            <field name="internal_note"/>
+                            <field name="customer_media_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Booking History" name="history">
+                            <field name="history_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_seva24_booking_list" model="ir.ui.view">
+        <field name="name">seva24.booking.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Bookings"
+                  decoration-muted="booking_state == 'cancelled'"
+                  decoration-success="booking_state == 'paid'">
+                <field name="booking_ref"/>
+                <field name="partner_id"/>
+                <field name="scheduled_datetime"/>
+                <field name="vendor_id"/>
+                <field name="technician_ids" widget="many2many_tags" optional="show"/>
+                <field name="booking_state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_booking_search" model="ir.ui.view">
+        <field name="name">seva24.booking.search</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="booking_ref"/>
+                <field name="partner_id"/>
+                <field name="vendor_id"/>
+                <filter name="filter_booked" string="Booked"
+                        domain="[('booking_state', '=', 'booked')]"/>
+                <filter name="filter_confirmed" string="Confirmed"
+                        domain="[('booking_state', '=', 'confirmed')]"/>
+                <filter name="filter_vendor_assigned" string="Vendor Assigned"
+                        domain="[('booking_state', '=', 'vendor_assigned')]"/>
+                <filter name="filter_in_progress" string="In Progress"
+                        domain="[('booking_state', '=', 'in_progress')]"/>
+                <filter name="filter_completed" string="Completed"
+                        domain="[('booking_state', '=', 'completed')]"/>
+                <filter name="filter_cancelled" string="Cancelled"
+                        domain="[('booking_state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="filter_scheduled" string="Scheduled Date" date="scheduled_datetime"/>
+                <group>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'booking_state'}"/>
+                    <filter name="group_vendor" string="Vendor"
+                            context="{'group_by': 'vendor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_seva24_bookings" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_booking', '=', True)]</field>
+        <field name="context">{'default_is_booking': True}</field>
+        <field name="search_view_id" ref="view_seva24_booking_search"/>
+    </record>
+    <record id="action_seva24_bookings_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_seva24_booking_list"/>
+        <field name="act_window_id" ref="action_seva24_bookings"/>
+    </record>
+    <record id="action_seva24_bookings_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_seva24_booking_form"/>
+        <field name="act_window_id" ref="action_seva24_bookings"/>
+    </record>
+</odoo>

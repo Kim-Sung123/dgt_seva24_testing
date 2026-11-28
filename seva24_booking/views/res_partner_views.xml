@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A small Seva24 tab on the contact form to mark a contact as a vendor -->
+    <record id="view_partner_form_seva24" model="ir.ui.view">
+        <field name="name">res.partner.form.seva24</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Seva24" name="seva24">
+                    <group>
+                        <field name="is_seva_vendor"/>
+                        <field name="vendor_code" invisible="not is_seva_vendor"/>
+                    </group>
+                    <field name="technician_ids" invisible="not is_seva_vendor">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="login" string="Login (email)"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_seva24_vendors" model="ir.actions.act_window">
+        <field name="name">Vendors</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_seva_vendor', '=', True)]</field>
+        <field name="context">{'default_is_seva_vendor': True, 'default_company_type': 'company'}</field>
+    </record>
+
+    <!-- Choose the vendor on a user (for technicians) -->
+    <record id="view_users_form_seva24" model="ir.ui.view">
+        <field name="name">res.users.form.seva24</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Seva24" name="seva24">
+                    <group>
+                        <field name="seva_vendor_id" options="{'no_create': True}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
