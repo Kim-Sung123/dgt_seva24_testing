@@ -116,3 +116,68 @@ class TestSevaBooking(TransactionCase):
         later = self._booking(days_ahead=3)
         later.customer_cancel('Change of plan')
         self.assertEqual(later.booking_state, 'cancelled')
+
+
+@tagged('post_install', '-at_install')
+class TestSevaAutoAssign(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.customer = cls.env['res.partner'].create({'name': 'Auto Customer'})
+        Partner = cls.env['res.partner']
+        cls.vendor_a = Partner.create({'name': 'Vendor A', 'is_seva_vendor': True, 'vendor_code': 'AAA'})
+        cls.vendor_b = Partner.create({'name': 'Vendor B', 'is_seva_vendor': True, 'vendor_code': 'BBB'})
+        users = cls.env['res.users']
+        users.create({'name': 'Tech A', 'login': 'tech_a@example.com',
+                      'seva_vendor_id': cls.vendor_a.id})
+        users.create({'name': 'Tech B', 'login': 'tech_b@example.com',
+                      'seva_vendor_id': cls.vendor_b.id})
+        cls.setting = cls.env['seva24.auto.assign.setting']._get()
+        cls.setting.enabled = True
+        Rule = cls.env['seva24.auto.assign.vendor']
+        cls.rule_a = Rule.create({'vendor_id': cls.vendor_a.id, 'priority_rank': 1, 'capacity': 1})
+        cls.rule_b = Rule.create({'vendor_id': cls.vendor_b.id, 'priority_rank': 2, 'capacity': 5})
+
+    def _confirmed_booking(self):
+        booking = self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'is_booking': True,
+            'scheduled_datetime': fields.Datetime.now() + timedelta(days=2),
+        })
+        booking.action_booking_confirm()
+        return booking
+
+    def test_first_priority_vendor_gets_booking(self):
+        booking = self._confirmed_booking()
+        self.assertEqual(booking.vendor_id, self.vendor_a)
+        self.assertEqual(booking.booking_state, 'vendor_assigned')
+
+    def test_capacity_moves_to_next_vendor(self):
+        first = self._confirmed_booking()
+        second = self._confirmed_booking()
+        self.assertEqual(first.vendor_id, self.vendor_a)
+        self.assertEqual(second.vendor_id, self.vendor_b)  # vendor A is full (capacity 1)
+
+    def test_no_vendor_leaves_booking_confirmed(self):
+        self.setting.enabled = False
+        booking = self._confirmed_booking()
+        self.assertFalse(booking.vendor_id)
+        self.assertEqual(booking.booking_state, 'confirmed')
+
+    def test_vendor_without_technician_is_skipped(self):
+        self.vendor_a.technician_ids.unlink()
+        booking = self._confirmed_booking()
+        self.assertEqual(booking.vendor_id, self.vendor_b)
+
+    def test_vendor_staff_assigns_technician(self):
+        staff = self.env['res.users'].create({
+            'name': 'Vendor B Staff', 'login': 'staff_b@example.com',
+            'seva_staff_vendor_id': self.vendor_b.id})
+        self.assertTrue(staff.has_group('seva24_booking.group_seva24_vendor'))
+        booking = self._confirmed_booking()
+        booking.write({'vendor_id': self.vendor_b.id, 'booking_state': 'vendor_assigned'})
+        booking.technician_ids = self.vendor_b.technician_ids
+        booking.with_user(staff).action_assign_technicians()
+        self.assertEqual(booking.booking_state, 'technician_assigned')
+        self.assertEqual(len(booking.job_card_ids), 1)

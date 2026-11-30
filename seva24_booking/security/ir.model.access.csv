@@ -5,3 +5,8 @@ access_job_card_task_operator,seva24.job.card.task operator,model_seva24_job_car
 access_job_card_task_technician,seva24.job.card.task technician,model_seva24_job_card_task,group_seva24_technician,1,1,1,1
 access_booking_history_operator,seva24.booking.history operator,model_seva24_booking_history,group_seva24_operator,1,1,1,0
 access_product_category_seva24,product.category seva24 staff,product.model_product_category,group_seva24_operator,1,1,1,1
+access_job_card_vendor,seva24.job.card vendor,model_seva24_job_card,group_seva24_vendor,1,1,0,0
+access_job_card_task_vendor,seva24.job.card.task vendor,model_seva24_job_card_task,group_seva24_vendor,1,1,1,1
+access_booking_history_vendor,seva24.booking.history vendor,model_seva24_booking_history,group_seva24_vendor,1,0,1,0
+access_auto_assign_setting_operator,seva24.auto.assign.setting operator,model_seva24_auto_assign_setting,group_seva24_operator,1,1,1,0
+access_auto_assign_vendor_operator,seva24.auto.assign.vendor operator,model_seva24_auto_assign_vendor,group_seva24_operator,1,1,1,1

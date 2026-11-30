@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vendor Priority List (guide p40) -->
+    <record id="view_seva24_auto_assign_vendor_list" model="ir.ui.view">
+        <field name="name">seva24.auto.assign.vendor.list</field>
+        <field name="model">seva24.auto.assign.vendor</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Priority List" editable="bottom">
+                <field name="priority_rank"/>
+                <field name="vendor_id" options="{'no_create': True}"/>
+                <field name="coverage_mode"/>
+                <field name="category_ids" widget="many2many_tags"
+                       invisible="coverage_mode != 'category'"/>
+                <field name="product_ids" widget="many2many_tags"
+                       invisible="coverage_mode != 'service'"/>
+                <field name="capacity"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_seva24_auto_assign_vendors" model="ir.actions.act_window">
+        <field name="name">Vendor Priority List</field>
+        <field name="res_model">seva24.auto.assign.vendor</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Engine Rules and Tuning (guide p41) -->
+    <record id="view_seva24_auto_assign_setting_form" model="ir.ui.view">
+        <field name="name">seva24.auto.assign.setting.form</field>
+        <field name="model">seva24.auto.assign.setting</field>
+        <field name="arch" type="xml">
+            <form string="Auto-Assignment" create="false" delete="false">
+                <sheet>
+                    <div class="oe_title"><h1>Auto-Assignment</h1></div>
+                    <group>
+                        <group string="Engine">
+                            <field name="enabled" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Matching Rules">
+                            <field name="check_capacity"/>
+                            <field name="require_technician"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        When the engine is on, a confirmed booking goes to the first vendor in the
+                        Vendor Priority List that covers the service, has technicians and is below
+                        its capacity. Vendors with the same rank share the work: the one with fewer
+                        active bookings gets the next one. If no vendor fits, the booking stays
+                        Confirmed and staff assign a vendor by hand.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_seva24_auto_assign_setting" model="ir.actions.act_window">
+        <field name="name">Engine Rules &amp; Tuning</field>
+        <field name="res_model">seva24.auto.assign.setting</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="setting_default"/>
+    </record>
+</odoo>

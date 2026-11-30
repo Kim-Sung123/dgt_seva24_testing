@@ -14,6 +14,12 @@
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
+    <!-- Vendor Admin / Vendor Operator: sees only the bookings of their own vendor -->
+    <record id="group_seva24_vendor" model="res.groups">
+        <field name="name">Seva24 Vendor Staff</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+
     <!-- Settings administrators automatically become Seva24 Admins -->
     <record id="base.group_system" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_seva24_admin'))]"/>
@@ -31,5 +37,37 @@
         <field name="model_id" ref="model_seva24_job_card"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('group_seva24_operator'))]"/>
+    </record>
+
+    <record id="rule_job_card_vendor" model="ir.rule">
+        <field name="name">Seva24 Job Card: vendor staff sees own vendor</field>
+        <field name="model_id" ref="model_seva24_job_card"/>
+        <field name="domain_force">[('vendor_id', '=', user.seva_staff_vendor_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_seva24_vendor'))]"/>
+    </record>
+
+    <!-- Vendor staff may open every booking that the rule below lets through -->
+    <record id="rule_sale_order_vendor_group" model="ir.rule">
+        <field name="name">Seva24 Booking: vendor staff group</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_seva24_vendor'))]"/>
+    </record>
+    <record id="rule_sale_order_line_vendor_group" model="ir.rule">
+        <field name="name">Seva24 Booking line: vendor staff group</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_seva24_vendor'))]"/>
+    </record>
+    <!-- Global rules: a user linked as vendor staff sees only that vendor's bookings -->
+    <record id="rule_sale_order_vendor_scope" model="ir.rule">
+        <field name="name">Seva24 Booking: only own vendor</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="domain_force">[('vendor_id', '=', user.seva_staff_vendor_id.id)] if user.seva_staff_vendor_id else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_sale_order_line_vendor_scope" model="ir.rule">
+        <field name="name">Seva24 Booking line: only own vendor</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="domain_force">[('order_id.vendor_id', '=', user.seva_staff_vendor_id.id)] if user.seva_staff_vendor_id else [(1, '=', 1)]</field>
     </record>
 </odoo>

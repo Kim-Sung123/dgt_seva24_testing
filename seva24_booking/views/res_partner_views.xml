@@ -12,7 +12,15 @@
                         <field name="is_seva_vendor"/>
                         <field name="vendor_code" invisible="not is_seva_vendor"/>
                     </group>
+                    <separator string="Technicians" invisible="not is_seva_vendor"/>
                     <field name="technician_ids" invisible="not is_seva_vendor">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="login" string="Login (email)"/>
+                        </list>
+                    </field>
+                    <separator string="Vendor Staff (Vendor Admin / Operator)" invisible="not is_seva_vendor"/>
+                    <field name="staff_ids" invisible="not is_seva_vendor">
                         <list editable="bottom">
                             <field name="name"/>
                             <field name="login" string="Login (email)"/>
@@ -41,6 +49,7 @@
                 <page string="Seva24" name="seva24">
                     <group>
                         <field name="seva_vendor_id" options="{'no_create': True}"/>
+                        <field name="seva_staff_vendor_id" options="{'no_create': True}"/>
                     </group>
                 </page>
             </xpath>

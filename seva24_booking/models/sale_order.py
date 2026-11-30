@@ -155,11 +155,39 @@ class SaleOrder(models.Model):
                     ref=order.booking_ref, current=current))
         self.write({'booking_state': new_state})
         if new_state in JOB_CARD_STATE:
-            self.mapped('job_card_ids').write({'state': JOB_CARD_STATE[new_state]})
+            self.mapped('job_card_ids').sudo().write({'state': JOB_CARD_STATE[new_state]})
 
     def action_booking_confirm(self):
-        """Booked -> Confirmed (Admin or Operator)."""
+        """Booked -> Confirmed (Admin or Operator). Auto-assigns a vendor if the engine is on."""
         self._booking_move(('booked',), 'confirmed')
+        if self.env['seva24.auto.assign.setting'].sudo()._get().enabled:
+            self._auto_assign_vendor()
+
+    def _auto_assign_vendor(self):
+        """Give each confirmed booking the best vendor from the auto-assignment list.
+
+        If no vendor fits, the booking stays Confirmed and a note is written in the
+        history so staff can assign a vendor by hand.
+        """
+        setting = self.env['seva24.auto.assign.setting'].sudo()._get()
+        rules = self.env['seva24.auto.assign.vendor'].sudo()
+        for order in self.filtered(lambda o: o.booking_state == 'confirmed' and not o.vendor_id):
+            vendor = rules._pick_vendor(order, setting)
+            if vendor:
+                order.vendor_id = vendor
+                order._booking_move(('confirmed',), 'vendor_assigned')
+                order._log_history(note=_('Vendor auto-assigned: %s', vendor.display_name))
+            else:
+                order._log_history(note=_('No vendor matched. Assign a vendor by hand.'))
+
+    def action_auto_assign_vendor(self):
+        """Button for staff: run the auto-assignment engine for this booking now."""
+        self._auto_assign_vendor()
+        for order in self:
+            if not order.vendor_id:
+                raise UserError(_(
+                    "No vendor in the auto-assignment list fits booking %s. "
+                    "Choose a vendor by hand.", order.booking_ref))
 
     def action_assign_vendor(self):
         """Confirmed -> Vendor Assigned (Admin or Operator)."""
@@ -203,7 +231,7 @@ class SaleOrder(models.Model):
     # Job card
     # ------------------------------------------------------------------
     def _create_job_card(self):
-        JobCard = self.env['seva24.job.card']
+        JobCard = self.env['seva24.job.card'].sudo()
         for order in self.filtered(lambda o: not o.job_card_ids):
             tasks = [(0, 0, {
                 'name': line.product_id.display_name or line.name,
