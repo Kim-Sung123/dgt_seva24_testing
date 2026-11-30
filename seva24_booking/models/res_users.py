@@ -5,7 +5,7 @@ class ResUsers(models.Model):
     _inherit = 'res.users'
 
     seva_vendor_id = fields.Many2one(
-        'res.partner', string='Seva24 Vendor', domain=[('is_seva_vendor', '=', True)],
+        'res.partner', string='Vendor (Seva24)', domain=[('is_seva_vendor', '=', True)],
         help="The vendor this technician works for.")
 
     @api.model_create_multi
