@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Categories: list (guide p24) -->
+    <record id="view_seva24_main_category_list" model="ir.ui.view">
+        <field name="name">seva24.main.category.list</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <list string="Main Categories" default_order="seva_sequence, id">
+                <field name="seva_image" widget="image" options="{'size': [40, 40]}" string="Image"/>
+                <field name="name"/>
+                <field name="seva_name_km"/>
+                <field name="product_count" string="Products"/>
+                <field name="seva_sequence"/>
+                <field name="seva_visible" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Main Category form: click a main category to see and edit its sub categories -->
+    <record id="view_seva24_main_category_form" model="ir.ui.view">
+        <field name="name">seva24.main.category.form</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <form string="Main Category">
+                <sheet>
+                    <field name="seva_image" widget="image" class="oe_avatar"/>
+                    <group>
+                        <group string="Name">
+                            <field name="name" string="Name (English)" placeholder="e.g. Repair and Maintenance"/>
+                            <field name="seva_name_km"/>
+                        </group>
+                        <group>
+                            <field name="seva_sequence"/>
+                            <field name="seva_visible"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="seva_description"/>
+                        <field name="seva_description_km"/>
+                    </group>
+                    <separator string="Sub Categories"/>
+                    <field name="child_id" nolabel="1" context="{'default_parent_id': id}">
+                        <list editable="bottom" default_order="seva_sequence, id">
+                            <field name="seva_image" widget="image" options="{'size': [32, 32]}"/>
+                            <field name="name" string="Name (English)"/>
+                            <field name="seva_name_km"/>
+                            <field name="product_count" string="Products"/>
+                            <field name="seva_sequence"/>
+                            <field name="seva_visible" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Sub Categories: list and form (guide p25) -->
+    <record id="view_seva24_sub_category_list" model="ir.ui.view">
+        <field name="name">seva24.sub.category.list</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <list string="Sub Categories" default_order="parent_id, seva_sequence, id">
+                <field name="seva_image" widget="image" options="{'size': [40, 40]}" string="Image"/>
+                <field name="name"/>
+                <field name="seva_name_km"/>
+                <field name="parent_id" string="Main Category"/>
+                <field name="product_count" string="Products"/>
+                <field name="seva_sequence"/>
+                <field name="seva_visible" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_sub_category_form" model="ir.ui.view">
+        <field name="name">seva24.sub.category.form</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <form string="Sub Category">
+                <sheet>
+                    <field name="seva_image" widget="image" class="oe_avatar"/>
+                    <group>
+                        <group string="Name">
+                            <field name="name" string="Name (English)"/>
+                            <field name="seva_name_km"/>
+                        </group>
+                        <group>
+                            <field name="parent_id" string="Main Category" required="1"
+                                   options="{'no_create': True}"
+                                   domain="[('parent_id', '=', %(product.product_category_all)d)]"/>
+                            <field name="seva_sequence"/>
+                            <field name="seva_visible"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="seva_description"/>
+                        <field name="seva_description_km"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_seva24_category_search" model="ir.ui.view">
+        <field name="name">seva24.category.search</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="seva_name_km"/>
+                <field name="parent_id"/>
+                <filter name="filter_visible" string="Visible" domain="[('seva_visible', '=', True)]"/>
+                <filter name="filter_hidden" string="Hidden" domain="[('seva_visible', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Main categories sit directly under Odoo's root "All" category -->
+    <record id="action_seva24_main_categories" model="ir.actions.act_window">
+        <field name="name">Main Categories</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('parent_id', '=', ref('product.product_category_all'))]"/>
+        <field name="context" eval="{'default_parent_id': ref('product.product_category_all')}"/>
+        <field name="search_view_id" ref="view_seva24_category_search"/>
+    </record>
+    <record id="action_seva24_main_categories_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_seva24_main_category_list"/>
+        <field name="act_window_id" ref="action_seva24_main_categories"/>
+    </record>
+    <record id="action_seva24_main_categories_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_seva24_main_category_form"/>
+        <field name="act_window_id" ref="action_seva24_main_categories"/>
+    </record>
+
+    <record id="action_seva24_sub_categories" model="ir.actions.act_window">
+        <field name="name">Sub Categories</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('parent_id', '!=', False), ('parent_id', '!=', ref('product.product_category_all'))]"/>
+        <field name="search_view_id" ref="view_seva24_category_search"/>
+    </record>
+    <record id="action_seva24_sub_categories_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_seva24_sub_category_list"/>
+        <field name="act_window_id" ref="action_seva24_sub_categories"/>
+    </record>
+    <record id="action_seva24_sub_categories_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_seva24_sub_category_form"/>
+        <field name="act_window_id" ref="action_seva24_sub_categories"/>
+    </record>
+</odoo>

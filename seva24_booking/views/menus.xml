@@ -9,6 +9,12 @@
     <menuitem id="menu_seva24_job_cards" name="Job Cards" parent="menu_seva24_root"
               action="action_seva24_job_cards" sequence="15"
               groups="group_seva24_operator,group_seva24_technician"/>
+    <menuitem id="menu_seva24_catalog" name="Catalog" parent="menu_seva24_root"
+              sequence="17" groups="group_seva24_operator"/>
+    <menuitem id="menu_seva24_main_categories" name="Main Categories" parent="menu_seva24_catalog"
+              action="action_seva24_main_categories" sequence="10"/>
+    <menuitem id="menu_seva24_sub_categories" name="Sub Categories" parent="menu_seva24_catalog"
+              action="action_seva24_sub_categories" sequence="20"/>
     <menuitem id="menu_seva24_vendors" name="Vendors" parent="menu_seva24_root"
               action="action_seva24_vendors" sequence="20"
               groups="group_seva24_operator"/>
