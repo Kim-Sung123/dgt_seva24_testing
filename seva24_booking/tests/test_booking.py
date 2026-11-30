@@ -181,3 +181,15 @@ class TestSevaAutoAssign(TransactionCase):
         booking.with_user(staff).action_assign_technicians()
         self.assertEqual(booking.booking_state, 'technician_assigned')
         self.assertEqual(len(booking.job_card_ids), 1)
+
+    def test_round_robin_rotates_vendors(self):
+        self.rule_a.capacity = 0
+        self.rule_b.capacity = 0
+        vendors = [self._confirmed_booking().vendor_id for _i in range(4)]
+        self.assertEqual(vendors, [self.vendor_a, self.vendor_b, self.vendor_a, self.vendor_b])
+
+    def test_priority_mode_keeps_first_vendor(self):
+        self.setting.assignment_mode = 'priority'
+        self.rule_a.capacity = 0
+        vendors = [self._confirmed_booking().vendor_id for _i in range(3)]
+        self.assertEqual(vendors, [self.vendor_a] * 3)

@@ -11,6 +11,11 @@ class SevaAutoAssignSetting(models.Model):
     _description = 'Seva24 Auto-Assignment Settings'
 
     name = fields.Char(default='Auto-Assignment', readonly=True)
+    assignment_mode = fields.Selection([
+        ('round_robin', 'Take turns (vendor 1, then vendor 2, then vendor 3 ...)'),
+        ('priority', 'Priority rank (always the first vendor that fits)'),
+    ], string='How to choose the vendor', default='round_robin', required=True)
+    turn_counter = fields.Integer(default=0, readonly=True)
     enabled = fields.Boolean(
         string='Auto-Assignment Status',
         help="When on, a booking gets a vendor automatically as soon as it is confirmed.")
@@ -53,6 +58,9 @@ class SevaAutoAssignVendor(models.Model):
         string='Capacity', default=10,
         help="Maximum number of active bookings at the same time. 0 means no limit.")
     active = fields.Boolean(default=True)
+    last_turn = fields.Integer(
+        string='Last Turn', default=0, readonly=True,
+        help="Counts the turns of the engine. The vendor with the oldest turn goes next.")
 
     _vendor_unique = models.Constraint(
         'UNIQUE(vendor_id)', 'This vendor is already in the auto-assignment list.')
@@ -94,7 +102,16 @@ class SevaAutoAssignVendor(models.Model):
             load = rule._active_load()
             if setting.check_capacity and rule.capacity and load >= rule.capacity:
                 continue
-            candidates.append((rule.priority_rank, load, rule.id, vendor))
+            candidates.append((rule, load))
         if not candidates:
             return self.env['res.partner']
-        return min(candidates, key=lambda c: c[:3])[3]
+        if setting.assignment_mode == 'round_robin':
+            # The vendor who waited longest goes next (never-used vendors first).
+            rule, _load = min(
+                candidates, key=lambda c: (c[0].last_turn, c[0].priority_rank, c[0].id))
+            setting.turn_counter += 1
+            rule.last_turn = setting.turn_counter
+        else:
+            rule, _load = min(
+                candidates, key=lambda c: (c[0].priority_rank, c[1], c[0].id))
+        return rule.vendor_id

@@ -36,6 +36,7 @@
                     <group>
                         <group string="Engine">
                             <field name="enabled" widget="boolean_toggle"/>
+                            <field name="assignment_mode" widget="radio"/>
                         </group>
                         <group string="Matching Rules">
                             <field name="check_capacity"/>
@@ -43,11 +44,11 @@
                         </group>
                     </group>
                     <p class="text-muted">
-                        When the engine is on, a confirmed booking goes to the first vendor in the
-                        Vendor Priority List that covers the service, has technicians and is below
-                        its capacity. Vendors with the same rank share the work: the one with fewer
-                        active bookings gets the next one. If no vendor fits, the booking stays
-                        Confirmed and staff assign a vendor by hand.
+                        When the engine is on, a confirmed booking goes to a vendor that covers the
+                        service, has technicians and is below its capacity. "Take turns" gives each
+                        booking to the vendor who waited longest, so bookings rotate between the
+                        vendors. "Priority rank" always uses the lowest rank that fits. If no vendor
+                        fits, the booking stays Confirmed and staff assign a vendor by hand.
                     </p>
                 </sheet>
             </form>
