@@ -16,12 +16,15 @@ class TestSevaBooking(TransactionCase):
             {'name': 'Test Vendor', 'is_seva_vendor': True, 'vendor_code': 'TST'})
         cls.technician = cls.env['res.users'].create(
             {'name': 'Test Technician', 'login': 'seva24_tech@example.com'})
+        cls.service = cls.env['product.product'].create(
+            {'name': 'Test Service', 'type': 'service', 'list_price': 10.0})
 
     def _booking(self, days_ahead=3):
         return self.env['sale.order'].create({
             'partner_id': self.customer.id,
             'is_booking': True,
             'scheduled_datetime': fields.Datetime.now() + timedelta(days=days_ahead),
+            'order_line': [(0, 0, {'product_id': self.service.id, 'product_uom_qty': 1})],
         })
 
     def _to_member_assigned(self, booking):
@@ -60,6 +63,25 @@ class TestSevaBooking(TransactionCase):
             booking.history_ids.mapped('state'),
             ['booked', 'confirmed', 'vendor_assigned', 'technician_assigned',
              'on_the_way', 'arrived', 'in_progress', 'completed', 'paid'])
+
+    def test_cannot_confirm_without_service(self):
+        empty = self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'is_booking': True,
+            'scheduled_datetime': fields.Datetime.now() + timedelta(days=3),
+        })
+        with self.assertRaises(UserError):
+            empty.action_booking_confirm()
+        self.assertEqual(empty.booking_state, 'booked')
+
+    def test_cannot_confirm_without_date(self):
+        no_date = self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'is_booking': True,
+            'order_line': [(0, 0, {'product_id': self.service.id, 'product_uom_qty': 1})],
+        })
+        with self.assertRaises(UserError):
+            no_date.action_booking_confirm()
 
     def test_cannot_skip_a_step(self):
         booking = self._booking()
@@ -133,6 +155,8 @@ class TestSevaAutoAssign(TransactionCase):
                       'seva_vendor_id': cls.vendor_a.id})
         users.create({'name': 'Tech B', 'login': 'tech_b@example.com',
                       'seva_vendor_id': cls.vendor_b.id})
+        cls.service = cls.env['product.product'].create(
+            {'name': 'Auto Service', 'type': 'service', 'list_price': 10.0})
         cls.setting = cls.env['seva24.auto.assign.setting']._get()
         cls.setting.enabled = True
         Rule = cls.env['seva24.auto.assign.vendor']
@@ -144,6 +168,7 @@ class TestSevaAutoAssign(TransactionCase):
             'partner_id': self.customer.id,
             'is_booking': True,
             'scheduled_datetime': fields.Datetime.now() + timedelta(days=2),
+            'order_line': [(0, 0, {'product_id': self.service.id, 'product_uom_qty': 1})],
         })
         booking.action_booking_confirm()
         return booking

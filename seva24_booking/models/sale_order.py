@@ -159,9 +159,24 @@ class SaleOrder(models.Model):
 
     def action_booking_confirm(self):
         """Booked -> Confirmed (Admin or Operator). Auto-assigns a vendor if the engine is on."""
+        self._check_ready_to_confirm()
         self._booking_move(('booked',), 'confirmed')
         if self.env['seva24.auto.assign.setting'].sudo()._get().enabled:
             self._auto_assign_vendor()
+
+    def _check_ready_to_confirm(self):
+        """A booking needs a service and a date before staff can confirm it."""
+        for order in self.filtered(lambda o: o.is_booking and o.booking_state == 'booked'):
+            services = order.order_line.filtered(
+                lambda l: not l.display_type and l.product_id and l.product_uom_qty > 0)
+            if not services:
+                raise UserError(_(
+                    "Booking %s has no service. Add at least one product or service "
+                    "in Quotation Details before you confirm.", order.booking_ref or order.name))
+            if not order.scheduled_datetime:
+                raise UserError(_(
+                    "Booking %s has no date and time. Fill in 'Scheduled For' before "
+                    "you confirm.", order.booking_ref or order.name))
 
     def _auto_assign_vendor(self):
         """Give each confirmed booking the best vendor from the auto-assignment list.
