@@ -268,15 +268,25 @@ class SaleOrder(models.Model):
             })
 
     def action_open_job_card(self):
+        """Open the job card of this booking.
+
+        One job card  -> open its detail (form) directly.
+        More than one -> open the list so the user can pick one.
+        """
         self.ensure_one()
-        return {
+        cards = self.env['seva24.job.card'].search([('order_id', '=', self.id)])
+        action = {
             'type': 'ir.actions.act_window',
             'name': _('Job Card'),
             'res_model': 'seva24.job.card',
-            'view_mode': 'list,form',
-            'domain': [('order_id', '=', self.id)],
             'context': {'default_order_id': self.id},
         }
+        if len(cards) == 1:
+            action.update({'view_mode': 'form', 'res_id': cards.id})
+        else:
+            action.update({'view_mode': 'list,form',
+                           'domain': [('order_id', '=', self.id)]})
+        return action
 
     # ------------------------------------------------------------------
     # Reschedule and cancel dialogs (guide p22)
