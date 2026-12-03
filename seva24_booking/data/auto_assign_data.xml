@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="setting_default" model="seva24.auto.assign.setting">
+        <field name="name">Auto-Assignment</field>
+        <field name="enabled" eval="False"/>
+    </record>
+</odoo>

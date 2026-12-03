@@ -2,13 +2,27 @@
 <odoo>
     <menuitem id="menu_seva24_root" name="Seva24" sequence="45"
               web_icon="seva24_booking,static/description/icon.png"
-              groups="group_seva24_operator,group_seva24_technician"/>
+              groups="group_seva24_operator,group_seva24_technician,group_seva24_vendor"/>
     <menuitem id="menu_seva24_bookings" name="Bookings" parent="menu_seva24_root"
               action="action_seva24_bookings" sequence="10"
-              groups="group_seva24_operator"/>
+              groups="group_seva24_operator,group_seva24_vendor"/>
     <menuitem id="menu_seva24_job_cards" name="Job Cards" parent="menu_seva24_root"
               action="action_seva24_job_cards" sequence="15"
-              groups="group_seva24_operator,group_seva24_technician"/>
+              groups="group_seva24_operator,group_seva24_technician,group_seva24_vendor"/>
+    <menuitem id="menu_seva24_auto_assign" name="Auto Assignment" parent="menu_seva24_root"
+              sequence="18" groups="group_seva24_operator"/>
+    <menuitem id="menu_seva24_auto_assign_vendors" name="Vendor Priority List"
+              parent="menu_seva24_auto_assign" action="action_seva24_auto_assign_vendors" sequence="10"/>
+    <menuitem id="menu_seva24_auto_assign_engine" name="Engine Rules &amp; Tuning"
+              parent="menu_seva24_auto_assign" action="action_seva24_auto_assign_setting" sequence="20"/>
+    <menuitem id="menu_seva24_catalog" name="Catalog" parent="menu_seva24_root"
+              sequence="17" groups="group_seva24_operator"/>
+    <menuitem id="menu_seva24_main_categories" name="Main Categories" parent="menu_seva24_catalog"
+              action="action_seva24_main_categories" sequence="10"/>
+    <menuitem id="menu_seva24_sub_categories" name="Sub Categories" parent="menu_seva24_catalog"
+              action="action_seva24_sub_categories" sequence="20"/>
+    <menuitem id="menu_seva24_products_services" name="Products &amp; Services"
+              parent="menu_seva24_catalog" action="action_seva24_catalog_services" sequence="30"/>
     <menuitem id="menu_seva24_vendors" name="Vendors" parent="menu_seva24_root"
               action="action_seva24_vendors" sequence="20"
               groups="group_seva24_operator"/>

@@ -10,11 +10,15 @@
                     <button name="action_booking_confirm" type="object" string="Confirm Booking"
                             class="btn-primary" groups="seva24_booking.group_seva24_operator"
                             invisible="booking_state != 'booked'"/>
+                    <button name="action_auto_assign_vendor" type="object" string="Auto Assign Vendor"
+                            groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state != 'confirmed'"/>
                     <button name="action_assign_vendor" type="object" string="Assign Vendor"
                             class="btn-primary" groups="seva24_booking.group_seva24_operator"
                             invisible="booking_state != 'confirmed'"/>
-                    <button name="action_assign_technicians" type="object" string="Assign Members"
-                            class="btn-primary" groups="seva24_booking.group_seva24_operator"
+                    <button name="action_assign_technicians" type="object" string="Assign Technicians"
+                            class="btn-primary"
+                            groups="seva24_booking.group_seva24_operator,seva24_booking.group_seva24_vendor"
                             invisible="booking_state != 'vendor_assigned'"/>
                     <button name="action_mark_paid" type="object" string="Mark as Paid"
                             class="btn-primary" groups="seva24_booking.group_seva24_operator"

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_seva24_dashboard" name="Seva24 Dashboard"
-              sequence="46" web_icon="seva24_dashboard,static/description/icon.png"/>
+              sequence="46" web_icon="seva24_dashboard,static/description/icon.png"
+              groups="seva24_booking.group_seva24_operator"/>
     <menuitem id="menu_seva24_overview" name="Overview" parent="menu_seva24_dashboard"
               action="action_seva24_overview" sequence="10"/>
     <menuitem id="menu_seva24_vendor_board" name="Vendor Leaderboard" parent="menu_seva24_dashboard"
