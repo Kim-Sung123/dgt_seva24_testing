@@ -10,3 +10,5 @@ access_job_card_task_vendor,seva24.job.card.task vendor,model_seva24_job_card_ta
 access_booking_history_vendor,seva24.booking.history vendor,model_seva24_booking_history,group_seva24_vendor,1,0,1,0
 access_auto_assign_setting_operator,seva24.auto.assign.setting operator,model_seva24_auto_assign_setting,group_seva24_operator,1,1,1,0
 access_auto_assign_vendor_operator,seva24.auto.assign.vendor operator,model_seva24_auto_assign_vendor,group_seva24_operator,1,1,1,1
+access_product_template_seva24,product.template seva24 staff,product.model_product_template,group_seva24_operator,1,1,1,0
+access_product_product_seva24,product.product seva24 staff,product.model_product_product,group_seva24_operator,1,1,1,0

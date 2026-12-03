@@ -8,10 +8,9 @@
             <list string="Main Categories" default_order="seva_sequence, id">
                 <field name="seva_image" widget="image" options="{'size': [40, 40]}" string="Image"/>
                 <field name="name"/>
-                <field name="seva_name_km"/>
-                <field name="product_count" string="Products"/>
-                <field name="seva_sequence"/>
-                <field name="seva_visible" widget="boolean_toggle"/>
+                <field name="seva_name_km" string="Name (KM)"/>
+                <field name="seva_sequence" string="Order"/>
+                <field name="seva_visible" widget="boolean_toggle" string="Visible"/>
             </list>
         </field>
     </record>
@@ -24,29 +23,30 @@
             <form string="Main Category">
                 <sheet>
                     <field name="seva_image" widget="image" class="oe_avatar"/>
-                    <group>
-                        <group string="Name">
-                            <field name="name" string="Name (English)" placeholder="e.g. Repair and Maintenance"/>
-                            <field name="seva_name_km"/>
-                        </group>
-                        <group>
-                            <field name="seva_sequence"/>
-                            <field name="seva_visible"/>
-                        </group>
+                    <group string="Name">
+                        <field name="name" string="English" placeholder="e.g. Cleaning"/>
+                        <field name="seva_name_km" string="Khmer"/>
                     </group>
                     <group string="Description">
-                        <field name="seva_description"/>
-                        <field name="seva_description_km"/>
+                        <field name="seva_description" string="English"/>
+                        <field name="seva_description_km" string="Khmer"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="seva_sequence" string="Order"/>
+                        </group>
+                        <group>
+                            <field name="seva_visible" string="Visible" widget="boolean_toggle"/>
+                        </group>
                     </group>
                     <separator string="Sub Categories"/>
                     <field name="child_id" nolabel="1" context="{'default_parent_id': id}">
                         <list editable="bottom" default_order="seva_sequence, id">
-                            <field name="seva_image" widget="image" options="{'size': [32, 32]}"/>
-                            <field name="name" string="Name (English)"/>
-                            <field name="seva_name_km"/>
-                            <field name="product_count" string="Products"/>
-                            <field name="seva_sequence"/>
-                            <field name="seva_visible" widget="boolean_toggle"/>
+                            <field name="seva_image" widget="image" options="{'size': [32, 32]}" string="Image"/>
+                            <field name="name" string="Name"/>
+                            <field name="seva_name_km" string="Name (KM)"/>
+                            <field name="seva_sequence" string="Order"/>
+                            <field name="seva_visible" widget="boolean_toggle" string="Visible"/>
                         </list>
                     </field>
                 </sheet>
@@ -59,14 +59,12 @@
         <field name="name">seva24.sub.category.list</field>
         <field name="model">product.category</field>
         <field name="arch" type="xml">
-            <list string="Sub Categories" default_order="parent_id, seva_sequence, id">
+            <list string="Sub Categories" default_order="seva_sequence, id">
                 <field name="seva_image" widget="image" options="{'size': [40, 40]}" string="Image"/>
-                <field name="name"/>
-                <field name="seva_name_km"/>
-                <field name="parent_id" string="Main Category"/>
-                <field name="product_count" string="Products"/>
-                <field name="seva_sequence"/>
-                <field name="seva_visible" widget="boolean_toggle"/>
+                <field name="name" string="Name"/>
+                <field name="parent_id" string="Parent"/>
+                <field name="seva_sequence" string="Order"/>
+                <field name="seva_visible" widget="boolean_toggle" string="Visible"/>
             </list>
         </field>
     </record>
@@ -78,22 +76,24 @@
             <form string="Sub Category">
                 <sheet>
                     <field name="seva_image" widget="image" class="oe_avatar"/>
-                    <group>
-                        <group string="Name">
-                            <field name="name" string="Name (English)"/>
-                            <field name="seva_name_km"/>
-                        </group>
-                        <group>
-                            <field name="parent_id" string="Main Category" required="1"
-                                   options="{'no_create': True}"
-                                   domain="[('parent_id', '=', False)]"/>
-                            <field name="seva_sequence"/>
-                            <field name="seva_visible"/>
-                        </group>
+                    <group string="Name">
+                        <field name="name" string="English" placeholder="e.g. Air Conditioner Cleaning"/>
+                        <field name="seva_name_km" string="Khmer"/>
                     </group>
                     <group string="Description">
-                        <field name="seva_description"/>
-                        <field name="seva_description_km"/>
+                        <field name="seva_description" string="English"/>
+                        <field name="seva_description_km" string="Khmer"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="parent_id" string="Parent category" required="1"
+                                   options="{'no_create': True}"
+                                   domain="[('parent_id', '=', False)]"/>
+                        </group>
+                        <group>
+                            <field name="seva_sequence" string="Order"/>
+                            <field name="seva_visible" string="Visible" widget="boolean_toggle"/>
+                        </group>
                     </group>
                 </sheet>
             </form>
@@ -105,9 +105,9 @@
         <field name="model">product.category</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
+                <field name="name" string="Category"/>
                 <field name="seva_name_km"/>
-                <field name="parent_id"/>
+                <field name="parent_id" string="Parent"/>
                 <filter name="filter_visible" string="Visible" domain="[('seva_visible', '=', True)]"/>
                 <filter name="filter_hidden" string="Hidden" domain="[('seva_visible', '=', False)]"/>
             </search>
