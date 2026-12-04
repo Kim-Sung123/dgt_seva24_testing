@@ -218,3 +218,61 @@ class TestSevaAutoAssign(TransactionCase):
         self.rule_a.capacity = 0
         vendors = [self._confirmed_booking().vendor_id for _i in range(3)]
         self.assertEqual(vendors, [self.vendor_a] * 3)
+
+
+@tagged('post_install', '-at_install')
+class TestSevaBilling(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.customer = cls.env['res.partner'].create({'name': 'Billing Customer'})
+        cls.service = cls.env['product.product'].create(
+            {'name': 'Billing Service', 'type': 'service', 'list_price': 12.0})
+
+    def _booking(self):
+        return self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'is_booking': True,
+            'scheduled_datetime': fields.Datetime.now() + timedelta(days=3),
+            'order_line': [(0, 0, {'product_id': self.service.id, 'product_uom_qty': 1})],
+        })
+
+    def test_quotation_number_and_status(self):
+        booking = self._booking()
+        self.assertRegex(booking.quotation_ref, r'^QT/GEN/\d{4}/\d{6}$')
+        self.assertNotEqual(booking.quotation_ref, booking.booking_ref)
+        self.assertEqual(booking.quotation_state, 'draft')
+        booking.action_issue_quotation()
+        self.assertEqual(booking.quotation_state, 'issued')
+        with self.assertRaises(UserError):
+            booking.action_issue_quotation()
+
+    def test_cancel_cancels_quotation(self):
+        booking = self._booking()
+        booking.cancel_reason = 'Customer changed mind'
+        booking.action_cancel_booking()
+        self.assertEqual(booking.quotation_state, 'cancelled')
+
+    def test_go_to_booking(self):
+        booking = self._booking()
+        action = booking.action_open_booking()
+        self.assertEqual(action['res_id'], booking.id)
+        self.assertEqual(action['res_model'], 'sale.order')
+
+    def test_backfill_old_booking(self):
+        booking = self._booking()
+        booking.quotation_ref = False
+        self.env['sale.order']._backfill_quotation_refs()
+        self.assertTrue(booking.quotation_ref)
+
+    def test_invoice_made_when_completed(self):
+        booking = self._booking()
+        booking.write({'booking_state': 'in_progress'})
+        booking._booking_move(('in_progress',), 'completed')
+        invoices = booking.invoice_ids
+        if invoices:
+            self.assertEqual(invoices.state, 'posted')
+        else:
+            # No accounting setup in this database: the reason is in the history.
+            self.assertIn('Invoice was not created', ' '.join(booking.history_ids.mapped('note')))

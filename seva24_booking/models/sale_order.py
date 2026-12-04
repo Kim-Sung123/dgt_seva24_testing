@@ -35,6 +35,14 @@ JOB_CARD_STATE = {
 }
 
 
+# Quotation status shown on Billing > Quotations (guide p30).
+QUOTATION_STATES = [
+    ('draft', 'Draft'),
+    ('issued', 'Issued'),
+    ('cancelled', 'Cancelled'),
+]
+
+
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
@@ -62,6 +70,12 @@ class SaleOrder(models.Model):
     customer_media_ids = fields.Many2many(
         'ir.attachment', 'seva24_booking_media_rel', 'order_id', 'attachment_id',
         string='Customer Uploaded Media')
+
+    # Billing (guide p30): every booking has one quotation, e.g. QT/GEN/2026/000051
+    quotation_ref = fields.Char(string='Quotation #', copy=False, index=True, readonly=True)
+    quotation_state = fields.Selection(
+        QUOTATION_STATES, string='Quotation Status', default='draft',
+        copy=False, tracking=True)
 
     history_ids = fields.One2many('seva24.booking.history', 'order_id', string='Booking History')
     job_card_ids = fields.One2many('seva24.job.card', 'order_id', string='Job Cards')
@@ -129,6 +143,16 @@ class SaleOrder(models.Model):
         for order in self.filtered(lambda o: o.is_booking and not o.booking_ref):
             number = sequence.next_by_code('seva24.booking.number') or '000000'
             order.booking_ref = 'SB/GEN/%s/%s' % (year, number)
+        # The quotation number is separate from the booking number (guide p30).
+        for order in self.filtered(lambda o: o.is_booking and not o.quotation_ref):
+            number = sequence.next_by_code('seva24.quotation.number') or '000000'
+            order.quotation_ref = 'QT/GEN/%s/%s' % (year, number)
+
+    @api.model
+    def _backfill_quotation_refs(self):
+        """Give a quotation number to bookings made before Billing existed."""
+        self.sudo().search([('is_booking', '=', True), ('quotation_ref', '=', False)]
+                           )._assign_booking_refs()
 
     def _log_history(self, note=False):
         history = self.env['seva24.booking.history']
@@ -156,6 +180,56 @@ class SaleOrder(models.Model):
         self.write({'booking_state': new_state})
         if new_state in JOB_CARD_STATE:
             self.mapped('job_card_ids').sudo().write({'state': JOB_CARD_STATE[new_state]})
+        if new_state == 'cancelled':
+            self.write({'quotation_state': 'cancelled'})
+        if new_state == 'completed':
+            self._create_booking_invoice()
+
+    # ------------------------------------------------------------------
+    # Billing: quotation and invoice (guide p30-32)
+    # ------------------------------------------------------------------
+    def _create_booking_invoice(self):
+        """When the work is completed, make and post the customer invoice.
+
+        An invoice problem (for example no accounting setup) must never stop
+        the technician from completing the job, so it is written in the
+        booking history for staff to fix instead.
+        """
+        for order in self.filtered('is_booking').sudo():
+            if order.invoice_ids.filtered(lambda m: m.state != 'cancel'):
+                continue
+            if not order.order_line.filtered(lambda l: not l.display_type):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    if order.state in ('draft', 'sent'):
+                        order.action_confirm()
+                    invoice = order._create_invoices()
+                    invoice.action_post()
+            except Exception as error:  # noqa: BLE001 - never block the technician
+                reason = error.args[0] if error.args else error
+                order._log_history(note=_("Invoice was not created: %s", reason))
+            else:
+                order._log_history(note=_("Invoice %s created.", invoice.name))
+
+    def action_issue_quotation(self):
+        for order in self:
+            if order.quotation_state != 'draft':
+                raise UserError(_("Only a draft quotation can be issued."))
+        self.write({'quotation_state': 'issued'})
+
+    def action_open_booking(self):
+        """'Go to Booking details' link on the quotation screen (guide p32)."""
+        self.ensure_one()
+        form = self.env.ref('seva24_booking.view_seva24_booking_form')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Booking Detail'),
+            'res_model': 'sale.order',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(form.id, 'form')],
+        }
 
     def action_booking_confirm(self):
         """Booked -> Confirmed (Admin or Operator). Auto-assigns a vendor if the engine is on."""

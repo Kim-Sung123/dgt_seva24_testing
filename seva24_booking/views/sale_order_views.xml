@@ -40,6 +40,11 @@
                                 icon="fa-wrench" invisible="job_card_count == 0">
                             <field name="job_card_count" widget="statinfo" string="Job Card"/>
                         </button>
+                        <button name="action_view_invoice" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" groups="seva24_booking.group_seva24_operator"
+                                invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <label for="booking_ref" string="Booking ID"/>

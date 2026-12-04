@@ -22,7 +22,7 @@
                             </td>
                             <td style="text-align:right;">
                                 <div style="font-size: 24px; font-weight: bold;">QUOTATION</div>
-                                <div>QUOTATION #: <span t-out="o.booking_ref or o.name"/></div>
+                                <div>QUOTATION #: <span t-out="o.quotation_ref or o.booking_ref or o.name"/></div>
                                 <div>Date: <span t-out="o.date_order" t-options='{"widget": "date"}'/></div>
                             </td>
                         </tr>
@@ -71,6 +71,9 @@
                             <td style="text-align:right;"><span t-out="o.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
                         </tr>
                     </table>
+                    <div t-if="o.customer_note" style="margin-top: 20px;">
+                        <strong>Note:</strong> <span t-out="o.customer_note"/>
+                    </div>
                     <div style="margin-top: 60px; color: #888; font-size: 10px;">
                         Thank you for choosing SEVA24. This quotation is valid for 30 days.
                     </div>

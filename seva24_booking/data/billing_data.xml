@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every upgrade; it only touches bookings that have no quotation number yet. -->
+    <function model="sale.order" name="_backfill_quotation_refs"/>
+</odoo>
